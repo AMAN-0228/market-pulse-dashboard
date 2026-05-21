@@ -1,0 +1,236 @@
+[
+  {
+    "id": "NSE:HDFCBANK",
+    "name": "HDFC Bank",
+    "purchasePrice": 1490,
+    "quantity": 50,
+    "exchange": "NSE",
+    "exchangeCode": "HDFCBANK",
+    "sector": "Financial"
+  },
+  {
+    "id": "NSE:BAJFINANCE",
+    "name": "Bajaj Finance",
+    "purchasePrice": 6466,
+    "quantity": 15,
+    "exchange": "NSE",
+    "exchangeCode": "BAJFINANCE",
+    "sector": "Financial"
+  },
+  {
+    "id": "BSE:532174",
+    "name": "ICICI Bank",
+    "purchasePrice": 780,
+    "quantity": 84,
+    "exchange": "BSE",
+    "exchangeCode": "532174",
+    "sector": "Financial"
+  },
+  {
+    "id": "BSE:544252",
+    "name": "Bajaj Housing",
+    "purchasePrice": 130,
+    "quantity": 504,
+    "exchange": "BSE",
+    "exchangeCode": "544252",
+    "sector": "Financial"
+  },
+  {
+    "id": "BSE:511577",
+    "name": "Savani Financials",
+    "purchasePrice": 24,
+    "quantity": 1080,
+    "exchange": "BSE",
+    "exchangeCode": "511577",
+    "sector": "Financial"
+  },
+  {
+    "id": "NSE:AFFLE",
+    "name": "Affle India",
+    "purchasePrice": 1151,
+    "quantity": 50,
+    "exchange": "NSE",
+    "exchangeCode": "AFFLE",
+    "sector": "Tech"
+  },
+  {
+    "id": "NSE:LTIM",
+    "name": "LTI Mindtree",
+    "purchasePrice": 4775,
+    "quantity": 16,
+    "exchange": "NSE",
+    "exchangeCode": "LTIM",
+    "sector": "Tech"
+  },
+  {
+    "id": "BSE:542651",
+    "name": "KPIT Tech",
+    "purchasePrice": 672,
+    "quantity": 61,
+    "exchange": "BSE",
+    "exchangeCode": "542651",
+    "sector": "Tech"
+  },
+  {
+    "id": "BSE:544028",
+    "name": "Tata Tech",
+    "purchasePrice": 1072,
+    "quantity": 63,
+    "exchange": "BSE",
+    "exchangeCode": "544028",
+    "sector": "Tech"
+  },
+  {
+    "id": "BSE:544107",
+    "name": "BLS E-Services",
+    "purchasePrice": 232,
+    "quantity": 191,
+    "exchange": "BSE",
+    "exchangeCode": "544107",
+    "sector": "Tech"
+  },
+  {
+    "id": "BSE:532790",
+    "name": "Tanla",
+    "purchasePrice": 1134,
+    "quantity": 45,
+    "exchange": "BSE",
+    "exchangeCode": "532790",
+    "sector": "Tech"
+  },
+  {
+    "id": "NSE:DMART",
+    "name": "Dmart",
+    "purchasePrice": 3777,
+    "quantity": 27,
+    "exchange": "NSE",
+    "exchangeCode": "DMART",
+    "sector": "Consumer"
+  },
+  {
+    "id": "BSE:532540",
+    "name": "Tata Consumer",
+    "purchasePrice": 845,
+    "quantity": 90,
+    "exchange": "BSE",
+    "exchangeCode": "532540",
+    "sector": "Consumer"
+  },
+  {
+    "id": "BSE:500331",
+    "name": "Pidilite",
+    "purchasePrice": 2376,
+    "quantity": 36,
+    "exchange": "BSE",
+    "exchangeCode": "500331",
+    "sector": "Consumer"
+  },
+  {
+    "id": "BSE:500400",
+    "name": "Tata Power",
+    "purchasePrice": 224,
+    "quantity": 225,
+    "exchange": "BSE",
+    "exchangeCode": "500400",
+    "sector": "Power"
+  },
+  {
+    "id": "BSE:542323",
+    "name": "KPI Green",
+    "purchasePrice": 875,
+    "quantity": 50,
+    "exchange": "BSE",
+    "exchangeCode": "542323",
+    "sector": "Power"
+  },
+  {
+    "id": "BSE:532667",
+    "name": "Suzlon",
+    "purchasePrice": 44,
+    "quantity": 450,
+    "exchange": "BSE",
+    "exchangeCode": "532667",
+    "sector": "Power"
+  },
+  {
+    "id": "BSE:542851",
+    "name": "Gensol",
+    "purchasePrice": 998,
+    "quantity": 45,
+    "exchange": "BSE",
+    "exchangeCode": "542851",
+    "sector": "Power"
+  },
+  {
+    "id": "BSE:543517",
+    "name": "Hariom Pipes",
+    "purchasePrice": 580,
+    "quantity": 60,
+    "exchange": "BSE",
+    "exchangeCode": "543517",
+    "sector": "Pipe"
+  },
+  {
+    "id": "NSE:ASTRAL",
+    "name": "Astral",
+    "purchasePrice": 1517,
+    "quantity": 56,
+    "exchange": "NSE",
+    "exchangeCode": "ASTRAL",
+    "sector": "Pipe"
+  },
+  {
+    "id": "BSE:542652",
+    "name": "Polycab",
+    "purchasePrice": 2818,
+    "quantity": 28,
+    "exchange": "BSE",
+    "exchangeCode": "542652",
+    "sector": "Pipe"
+  },
+  {
+    "id": "BSE:543318",
+    "name": "Clean Science",
+    "purchasePrice": 1610,
+    "quantity": 32,
+    "exchange": "BSE",
+    "exchangeCode": "543318",
+    "sector": "Others"
+  },
+  {
+    "id": "BSE:506401",
+    "name": "Deepak Nitrite",
+    "purchasePrice": 2248,
+    "quantity": 27,
+    "exchange": "BSE",
+    "exchangeCode": "506401",
+    "sector": "Others"
+  },
+  {
+    "id": "BSE:541557",
+    "name": "Fine Organic",
+    "purchasePrice": 4284,
+    "quantity": 16,
+    "exchange": "BSE",
+    "exchangeCode": "541557",
+    "sector": "Others"
+  },
+  {
+    "id": "BSE:533282",
+    "name": "Gravita",
+    "purchasePrice": 2037,
+    "quantity": 8,
+    "exchange": "BSE",
+    "exchangeCode": "533282",
+    "sector": "Others"
+  },
+  {
+    "id": "BSE:540719",
+    "name": "SBI Life",
+    "purchasePrice": 1197,
+    "quantity": 49,
+    "exchange": "BSE",
+    "exchangeCode": "540719",
+    "sector": "Others"
+  }
+]
