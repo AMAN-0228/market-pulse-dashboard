@@ -53,6 +53,11 @@ function enrichHolding(
     gainLossPercent,
     peRatio: quote?.peRatio ?? null,
     latestEarnings: quote?.latestEarnings ?? null,
+    stale: quote?.stale ?? false,
+    freshFetchResult: quote?.freshFetchResult ?? {
+      cmp: { success: false, message: 'no quote available', fetchedAt: Date.now() },
+      fundamentals: { success: false, message: 'no quote available', fetchedAt: Date.now() },
+    },
   };
 }
 
@@ -72,6 +77,7 @@ function summarizeSector(name: string, stocks: EnrichedStock[]): SectorSummary {
   const totalGainLoss = totalPresentValue - totalInvestment;
   const totalGainLossPercent =
     totalInvestment > 0 ? (totalGainLoss / totalInvestment) * 100 : 0;
+  const staleCount = stocks.reduce((sum, stock) => sum + (stock.stale ? 1 : 0), 0);
 
   return {
     name,
@@ -80,6 +86,8 @@ function summarizeSector(name: string, stocks: EnrichedStock[]): SectorSummary {
     totalPresentValue,
     totalGainLoss,
     totalGainLossPercent,
+    staleCount,
+    totalCount: stocks.length,
   };
 }
 
@@ -89,11 +97,15 @@ function summarizeTotals(sectors: SectorSummary[]): PortfolioTotals {
   const totalGainLoss = totalPresentValue - totalInvestment;
   const totalGainLossPercent =
     totalInvestment > 0 ? (totalGainLoss / totalInvestment) * 100 : 0;
+  const staleCount = sectors.reduce((sum, sector) => sum + sector.staleCount, 0);
+  const totalCount = sectors.reduce((sum, sector) => sum + sector.totalCount, 0);
 
   return {
     totalInvestment,
     totalPresentValue,
     totalGainLoss,
     totalGainLossPercent,
+    staleCount,
+    totalCount,
   };
 }

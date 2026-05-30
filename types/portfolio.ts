@@ -10,12 +10,22 @@ export interface StockHolding {
   sector: string;
 }
 
+export interface FreshFetchResult {
+  success: boolean;
+  message?: string;
+  fetchedAt: number;
+  valueFetchedAt?: number;
+}
+
 export interface LiveQuote {
   cmp: number | null;
   peRatio: number | null;
   latestEarnings: number | null;
-  fetchedAt: number;
-  error?: string;
+  stale: boolean;
+  freshFetchResult: {
+    cmp: FreshFetchResult;
+    fundamentals: FreshFetchResult;
+  };
 }
 
 export interface EnrichedStock extends StockHolding {
@@ -27,6 +37,11 @@ export interface EnrichedStock extends StockHolding {
   gainLossPercent: number | null;
   peRatio: number | null;
   latestEarnings: number | null;
+  stale: boolean;
+  freshFetchResult: {
+    cmp: FreshFetchResult;
+    fundamentals: FreshFetchResult;
+  };
 }
 
 export interface SectorSummary {
@@ -36,6 +51,8 @@ export interface SectorSummary {
   totalPresentValue: number;
   totalGainLoss: number;
   totalGainLossPercent: number;
+  staleCount: number;
+  totalCount: number;
 }
 
 export interface PortfolioTotals {
@@ -43,6 +60,8 @@ export interface PortfolioTotals {
   totalPresentValue: number;
   totalGainLoss: number;
   totalGainLossPercent: number;
+  staleCount: number;
+  totalCount: number;
 }
 
 export interface PortfolioResponse {
