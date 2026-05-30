@@ -33,9 +33,16 @@ function StockRowImpl({ row }: StockRowProps) {
 }
 
 export const StockRow = memo(StockRowImpl, (prev, next) => {
+  const prevStock = prev.row.original;
+  const nextStock = next.row.original;
   return (
-    prev.row.original.cmp === next.row.original.cmp &&
-    prev.row.original.peRatio === next.row.original.peRatio &&
-    prev.row.original.latestEarnings === next.row.original.latestEarnings
+    prevStock.cmp === nextStock.cmp &&
+    prevStock.peRatio === nextStock.peRatio &&
+    prevStock.latestEarnings === nextStock.latestEarnings &&
+    prevStock.stale === nextStock.stale &&
+    prevStock.freshFetchResult.cmp.success ===
+      nextStock.freshFetchResult.cmp.success &&
+    prevStock.freshFetchResult.fundamentals.success ===
+      nextStock.freshFetchResult.fundamentals.success
   );
 });
