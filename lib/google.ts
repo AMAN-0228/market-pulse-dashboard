@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio';
-import type { LiveQuote, StockHolding } from '@/types/portfolio';
+import type { FreshFetchResult, StockHolding } from '@/types/portfolio';
 import { TTLCache } from './cache';
 
 function googleUrl(holding: StockHolding): string {
@@ -14,14 +14,26 @@ const GOOGLE_HEADERS = {
   Cookie: 'CONSENT=YES+',
 };
 
-type GoogleResult = Pick<LiveQuote, 'peRatio' | 'latestEarnings' | 'error'>;
+export interface FundamentalsFetchResult {
+  peRatio: number | null;
+  latestEarnings: number | null;
+  stale: boolean;
+  freshFetch: FreshFetchResult;
+}
 
-const fundamentalsCache = new TTLCache<GoogleResult>(12_000);
+type ParsedFundamentals = {
+  peRatio: number | null;
+  latestEarnings: number | null;
+};
+
+type AttemptOutcome = ParsedFundamentals & { errorMessage?: string };
+
+const fundamentalsCache = new TTLCache<FundamentalsFetchResult>(12_000);
 
 export async function fetchGoogleFundamentals(
   holdings: StockHolding[],
-): Promise<Record<string, GoogleResult>> {
-  const results: Record<string, GoogleResult> = {};
+): Promise<Record<string, FundamentalsFetchResult>> {
+  const results: Record<string, FundamentalsFetchResult> = {};
   const toFetch: StockHolding[] = [];
 
   for (const holding of holdings) {
@@ -38,11 +50,12 @@ export async function fetchGoogleFundamentals(
   const fresh = await fetchGoogleFundamentalsUncached(toFetch);
 
   for (const holding of toFetch) {
-    const live = fresh[holding.id];
-    const hasUsefulData = live.peRatio !== null || live.latestEarnings !== null;
-    if (hasUsefulData) {
-      fundamentalsCache.set(holding.id, live);
-      results[holding.id] = live;
+    const attempt = fresh[holding.id];
+    const attemptHasData =
+      attempt.peRatio !== null || attempt.latestEarnings !== null;
+    if (attemptHasData) {
+      fundamentalsCache.set(holding.id, attempt);
+      results[holding.id] = attempt;
       continue;
     }
     const stale = fundamentalsCache.getStale(holding.id);
@@ -50,13 +63,17 @@ export async function fetchGoogleFundamentals(
       stale && (stale.peRatio !== null || stale.latestEarnings !== null);
     if (staleHasData) {
       results[holding.id] = {
-        ...stale,
-        error: 'stale cache (live scrape returned no data)',
+        peRatio: stale.peRatio,
+        latestEarnings: stale.latestEarnings,
+        stale: true,
+        freshFetch: {
+          ...attempt.freshFetch,
+          valueFetchedAt: stale.freshFetch.valueFetchedAt,
+        },
       };
       continue;
     }
-    fundamentalsCache.set(holding.id, live);
-    results[holding.id] = live;
+    results[holding.id] = attempt;
   }
 
   return results;
@@ -64,29 +81,55 @@ export async function fetchGoogleFundamentals(
 
 async function fetchGoogleFundamentalsUncached(
   holdings: StockHolding[],
-): Promise<Record<string, GoogleResult>> {
+): Promise<Record<string, FundamentalsFetchResult>> {
+  const now = Date.now();
   const settledResults = await Promise.allSettled(
     holdings.map((holding) => fetchOneFundamentals(holding)),
   );
-  const quotes: Record<string, GoogleResult> = {};
+  const quotes: Record<string, FundamentalsFetchResult> = {};
   settledResults.forEach((settled, index) => {
     const holding = holdings[index];
-    if (settled.status === 'fulfilled') {
-      quotes[holding.id] = settled.value;
-    } else {
-      quotes[holding.id] = {
-        peRatio: null,
-        latestEarnings: null,
-        error: `google: ${String(settled.reason).slice(0, 100)}`,
-      };
-    }
+    const outcome: AttemptOutcome =
+      settled.status === 'fulfilled'
+        ? settled.value
+        : {
+            peRatio: null,
+            latestEarnings: null,
+            errorMessage: `google: ${String(settled.reason).slice(0, 100)}`,
+          };
+    quotes[holding.id] = toFundamentalsResult(outcome, now);
   });
   return quotes;
 }
 
+function toFundamentalsResult(
+  outcome: AttemptOutcome,
+  now: number,
+): FundamentalsFetchResult {
+  const hasData = outcome.peRatio !== null || outcome.latestEarnings !== null;
+  if (hasData) {
+    return {
+      peRatio: outcome.peRatio,
+      latestEarnings: outcome.latestEarnings,
+      stale: false,
+      freshFetch: { success: true, fetchedAt: now, valueFetchedAt: now },
+    };
+  }
+  return {
+    peRatio: null,
+    latestEarnings: null,
+    stale: false,
+    freshFetch: {
+      success: false,
+      message: outcome.errorMessage ?? 'google: no data parsed',
+      fetchedAt: now,
+    },
+  };
+}
+
 async function fetchOneFundamentals(
   holding: StockHolding,
-): Promise<GoogleResult> {
+): Promise<AttemptOutcome> {
   try {
     const response = await fetch(googleUrl(holding), {
       headers: GOOGLE_HEADERS,
@@ -96,7 +139,7 @@ async function fetchOneFundamentals(
       return {
         peRatio: null,
         latestEarnings: null,
-        error: `google: HTTP ${response.status}`,
+        errorMessage: `google: HTTP ${response.status}`,
       };
     }
     const html = await response.text();
@@ -105,12 +148,12 @@ async function fetchOneFundamentals(
     return {
       peRatio: null,
       latestEarnings: null,
-      error: `google: ${String(error).slice(0, 100)}`,
+      errorMessage: `google: ${String(error).slice(0, 100)}`,
     };
   }
 }
 
-function parseFundamentals(html: string): GoogleResult {
+function parseFundamentals(html: string): ParsedFundamentals {
   const $ = cheerio.load(html);
   let peRatio: number | null = null;
   let latestEarnings: number | null = null;

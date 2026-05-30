@@ -1,5 +1,5 @@
 import YahooFinance from 'yahoo-finance2';
-import type { LiveQuote, StockHolding } from '@/types/portfolio';
+import type { FreshFetchResult, StockHolding } from '@/types/portfolio';
 import { TTLCache } from './cache';
 
 const NSE_FALLBACK: Record<string, string> = {
@@ -26,6 +26,12 @@ const NSE_FALLBACK: Record<string, string> = {
 
 const MAX_PLAUSIBLE_CMP = 200_000;
 
+export interface CmpFetchResult {
+  cmp: number | null;
+  stale: boolean;
+  freshFetch: FreshFetchResult;
+}
+
 function isPlausibleCmp(value: unknown): value is number {
   return (
     typeof value === 'number' &&
@@ -37,8 +43,7 @@ function isPlausibleCmp(value: unknown): value is number {
 
 const yahooFinance = new YahooFinance({ suppressNotices: ['yahooSurvey'] });
 
-type CmpResult = Pick<LiveQuote, 'cmp' | 'fetchedAt' | 'error'>;
-const cmpCache = new TTLCache<CmpResult>(12_000);
+const cmpCache = new TTLCache<CmpFetchResult>(12_000);
 
 export function tickerFor(holding: StockHolding): string {
   const suffix = holding.exchange === 'NSE' ? 'NS' : 'BO';
@@ -47,13 +52,13 @@ export function tickerFor(holding: StockHolding): string {
 
 export async function fetchYahooQuotes(
   holdings: StockHolding[],
-): Promise<Record<string, CmpResult>> {
-  const results: Record<string, CmpResult> = {};
+): Promise<Record<string, CmpFetchResult>> {
+  const results: Record<string, CmpFetchResult> = {};
   const toFetch: StockHolding[] = [];
 
   for (const holding of holdings) {
     const cached = cmpCache.get(holding.id);
-    if (cached) {      
+    if (cached) {
       results[holding.id] = cached;
     } else {
       toFetch.push(holding);
@@ -65,22 +70,25 @@ export async function fetchYahooQuotes(
   const fresh = await fetchYahooQuotesUncached(toFetch);
 
   for (const holding of toFetch) {
-    const live = fresh[holding.id];
-    if (live.cmp !== null) {
-      cmpCache.set(holding.id, live);
-      results[holding.id] = live;
+    const attempt = fresh[holding.id];
+    if (attempt.cmp !== null) {
+      cmpCache.set(holding.id, attempt);
+      results[holding.id] = attempt;
       continue;
     }
     const stale = cmpCache.getStale(holding.id);
     if (stale && stale.cmp !== null) {
       results[holding.id] = {
-        ...stale,
-        error: 'stale cache (live fetch returned no data)',
+        cmp: stale.cmp,
+        stale: true,
+        freshFetch: {
+          ...attempt.freshFetch,
+          valueFetchedAt: stale.freshFetch.valueFetchedAt,
+        },
       };
       continue;
     }
-    cmpCache.set(holding.id, live);
-    results[holding.id] = live;
+    results[holding.id] = attempt;
   }
 
   return results;
@@ -90,11 +98,12 @@ type QuoteShape = { symbol?: string; regularMarketPrice?: number };
 
 async function fetchYahooQuotesUncached(
   holdings: StockHolding[],
-): Promise<Record<string, CmpResult>> {
+): Promise<Record<string, CmpFetchResult>> {
   const now = Date.now();
   const primarySymbols = holdings.map(tickerFor);
 
   const primaryByTicker = new Map<string, number>();
+  let batchError: string | undefined;
   try {
     const batchResults = (await yahooFinance.quote(
       primarySymbols,
@@ -107,6 +116,7 @@ async function fetchYahooQuotesUncached(
       }
     }
   } catch (error) {
+    batchError = `yahoo batch: ${String(error).slice(0, 100)}`;
     console.error('[yahoo] batch fetch failed:', error);
   }
 
@@ -138,16 +148,28 @@ async function fetchYahooQuotesUncached(
     }
   });
 
-  const quotes: Record<string, CmpResult> = {};
+  const quotes: Record<string, CmpFetchResult> = {};
   for (const holding of holdings) {
     const fromPrimary = primaryByTicker.get(tickerFor(holding));
     const fromFallback = fallbackById.get(holding.id);
-    const cmp = fromPrimary ?? fromFallback ?? null;
-    quotes[holding.id] = {
-      cmp: applyDevJitter(cmp),
-      fetchedAt: now,
-      error: cmp === null ? 'no Yahoo data on primary or fallback' : undefined,
-    };
+    const cmp = applyDevJitter(fromPrimary ?? fromFallback ?? null);
+    if (cmp !== null) {
+      quotes[holding.id] = {
+        cmp,
+        stale: false,
+        freshFetch: { success: true, fetchedAt: now, valueFetchedAt: now },
+      };
+    } else {
+      quotes[holding.id] = {
+        cmp: null,
+        stale: false,
+        freshFetch: {
+          success: false,
+          message: batchError ?? 'no Yahoo data on primary or fallback',
+          fetchedAt: now,
+        },
+      };
+    }
   }
   return quotes;
 }

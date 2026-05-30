@@ -12,15 +12,18 @@ export async function fetchAllQuotes(
 
   const quotes: Record<string, LiveQuote> = {};
   for (const holding of holdings) {
-    const cmp = cmpResults[holding.id];
-    const fundamentals = fundamentalsResults[holding.id];
-    const errors = [cmp.error, fundamentals.error].filter(Boolean).join(' | ');
+    const cmpResult = cmpResults[holding.id];
+    const fundamentalsResult = fundamentalsResults[holding.id];
+
     quotes[holding.id] = {
-      cmp: cmp.cmp,
-      peRatio: fundamentals.peRatio,
-      latestEarnings: fundamentals.latestEarnings,
-      fetchedAt: cmp.fetchedAt,
-      error: errors || undefined,
+      cmp: cmpResult.cmp,
+      peRatio: fundamentalsResult.peRatio,
+      latestEarnings: fundamentalsResult.latestEarnings,
+      stale: cmpResult.stale || fundamentalsResult.stale,
+      freshFetchResult: {
+        cmp: cmpResult.freshFetch,
+        fundamentals: fundamentalsResult.freshFetch,
+      },
     };
   }
   return quotes;
